@@ -1,159 +1,145 @@
-// ===================================
-// Portfolio Website - JavaScript
-// ===================================
+/*
+	Solid State by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+*/
 
-(function() {
-    'use strict';
+(function($) {
 
-    // ===================================
-    // Theme Toggle
-    // ===================================
-    const themeToggle = document.getElementById('theme-toggle');
-    const html = document.documentElement;
+	var	$window = $(window),
+		$body = $('body'),
+		$header = $('#header'),
+		$banner = $('#banner');
 
-    // Check for saved theme preference or default to dark
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    html.setAttribute('data-theme', savedTheme);
+	// Breakpoints.
+		breakpoints({
+			xlarge:	'(max-width: 1680px)',
+			large:	'(max-width: 1280px)',
+			medium:	'(max-width: 980px)',
+			small:	'(max-width: 736px)',
+			xsmall:	'(max-width: 480px)'
+		});
 
-    themeToggle.addEventListener('click', () => {
-        const currentTheme = html.getAttribute('data-theme');
-        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+	// Play initial animations on page load.
+		$window.on('load', function() {
+			window.setTimeout(function() {
+				$body.removeClass('is-preload');
+			}, 100);
+		});
 
-        html.setAttribute('data-theme', newTheme);
-        localStorage.setItem('theme', newTheme);
-    });
+	// Header.
+		if ($banner.length > 0
+		&&	$header.hasClass('alt')) {
 
-    // ===================================
-    // Smooth Scrolling (Enhanced)
-    // ===================================
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            const href = this.getAttribute('href');
+			$window.on('resize', function() { $window.trigger('scroll'); });
 
-            // Skip empty hash or just #
-            if (href === '#' || href === '') return;
+			$banner.scrollex({
+				bottom:		$header.outerHeight(),
+				terminate:	function() { $header.removeClass('alt'); },
+				enter:		function() { $header.addClass('alt'); },
+				leave:		function() { $header.removeClass('alt'); }
+			});
 
-            const target = document.querySelector(href);
-            if (target) {
-                e.preventDefault();
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
+		}
 
-    // ===================================
-    // Active Navigation Link
-    // ===================================
-    const sections = document.querySelectorAll('section[id]');
-    const navLinks = document.querySelectorAll('.nav-link');
+	// Menu.
+		var $menu = $('#menu');
 
-    function setActiveNav() {
-        let current = '';
-        const scrollPosition = window.scrollY + 100;
+		$menu._locked = false;
 
-        sections.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.offsetHeight;
+		$menu._lock = function() {
 
-            if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-                current = section.getAttribute('id');
-            }
-        });
+			if ($menu._locked)
+				return false;
 
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            const href = link.getAttribute('href');
+			$menu._locked = true;
 
-            if (href === `#${current}`) {
-                link.classList.add('active');
-            }
-        });
-    }
+			window.setTimeout(function() {
+				$menu._locked = false;
+			}, 350);
 
-    // Throttle function for better performance
-    function throttle(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
-    }
+			return true;
 
-    window.addEventListener('scroll', throttle(setActiveNav, 100));
-    setActiveNav(); // Set on load
+		};
 
-    // ===================================
-    // Navbar Background on Scroll
-    // ===================================
-    const navbar = document.getElementById('navbar');
+		$menu._show = function() {
 
-    function updateNavbar() {
-        if (window.scrollY > 50) {
-            navbar.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
-        } else {
-            navbar.style.boxShadow = 'none';
-        }
-    }
+			if ($menu._lock())
+				$body.addClass('is-menu-visible');
 
-    window.addEventListener('scroll', throttle(updateNavbar, 100));
-    updateNavbar(); // Set on load
+		};
 
-    // ===================================
-    // Intersection Observer for Animations
-    // ===================================
-    // Check if user prefers reduced motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		$menu._hide = function() {
 
-    if (!prefersReducedMotion) {
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -100px 0px'
-        };
+			if ($menu._lock())
+				$body.removeClass('is-menu-visible');
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, observerOptions);
+		};
 
-        const animateElements = document.querySelectorAll('.project-card, .skill-category, .highlight-item');
+		$menu._toggle = function() {
 
-        animateElements.forEach((el, index) => {
-            el.style.opacity = '0';
-            el.style.transform = 'translateY(30px)';
-            el.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
-            observer.observe(el);
-        });
-    }
+			if ($menu._lock())
+				$body.toggleClass('is-menu-visible');
 
-    // ===================================
-    // Current Year in Footer
-    // ===================================
-    const footerYear = document.querySelector('.footer-content p');
-    if (footerYear) {
-        const currentYear = new Date().getFullYear();
-        footerYear.textContent = footerYear.textContent.replace('2026', currentYear);
-    }
+		};
 
-    // ===================================
-    // External Links - Open in New Tab
-    // ===================================
-    document.querySelectorAll('a[href^="http"]').forEach(link => {
-        // Skip if already has target
-        if (!link.hasAttribute('target')) {
-            link.setAttribute('target', '_blank');
-            link.setAttribute('rel', 'noopener noreferrer');
-        }
-    });
+		$menu
+			.appendTo($body)
+			.on('click', function(event) {
 
-})();
+				event.stopPropagation();
+
+				// Hide.
+					$menu._hide();
+
+			})
+			.find('.inner')
+				.on('click', '.close', function(event) {
+
+					event.preventDefault();
+					event.stopPropagation();
+					event.stopImmediatePropagation();
+
+					// Hide.
+						$menu._hide();
+
+				})
+				.on('click', function(event) {
+					event.stopPropagation();
+				})
+				.on('click', 'a', function(event) {
+
+					var href = $(this).attr('href');
+
+					event.preventDefault();
+					event.stopPropagation();
+
+					// Hide.
+						$menu._hide();
+
+					// Redirect.
+						window.setTimeout(function() {
+							window.location.href = href;
+						}, 350);
+
+				});
+
+		$body
+			.on('click', 'a[href="#menu"]', function(event) {
+
+				event.stopPropagation();
+				event.preventDefault();
+
+				// Toggle.
+					$menu._toggle();
+
+			})
+			.on('keydown', function(event) {
+
+				// Hide on escape.
+					if (event.keyCode == 27)
+						$menu._hide();
+
+			});
+
+})(jQuery);
